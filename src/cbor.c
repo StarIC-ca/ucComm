@@ -1534,10 +1534,10 @@ cbor_error_t cbor_unpack_skip(cbor_unpack_state_t* state) {
         // Read fmt sep
         if (*state->fmt++ != ':') return CBOR_ERROR_FMT;
         if (*state->fmt == '?') {
-          bool* b = va_arg(state->args, bool*);
-          (void) b;
+          state->fmt++;
+          (void) va_arg(state->args, bool*);
         }
-        cbor_unpack_skip(state);
+        CHECK(cbor_unpack_skip(state));
 
         if (*state->fmt == '}') break;
         if (*state->fmt++ != ',') return CBOR_ERROR_FMT;
@@ -1581,6 +1581,7 @@ cbor_error_t cbor_unpack_skip(cbor_unpack_state_t* state) {
       (void) va_arg(state->args, size_t);
       break;
     }
+    case '+':
     case '?': {
       (void) va_arg(state->args, bool*);
       break;
@@ -1615,6 +1616,10 @@ cbor_error_t cbor_unpack_skip(cbor_unpack_state_t* state) {
       break;
     }
 #endif
+    case 'v': {
+      (void) va_arg(state->args, cbor_stream_t*);
+      break;
+    }
     default:
       return CBOR_ERROR_FMT;
   }
